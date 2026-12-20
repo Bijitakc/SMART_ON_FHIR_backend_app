@@ -64,18 +64,19 @@ pipeline {
                 '''
             }
         }
-    }
 
-    stage('Image scan') {
-        steps {
-            sh '''
-                docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                aquasec/trivy:latest image \
-                --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-                smart-fhir-backend:${BUILD_NUMBER}
-            '''
+        stage('Image scan') {
+            steps {
+                sh '''
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+                    aquasec/trivy:latest image \
+                    --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+                    smart-fhir-backend:${BUILD_NUMBER}
+                '''
+            }
         }
     }
+
 
     post {
         success { echo 'Pipeline passed' }
