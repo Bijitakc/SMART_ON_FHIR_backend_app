@@ -7,52 +7,58 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Install deps') {
-            steps {
-                sh '''
-                    python3 -m venv .venv
-                    . .venv/bin/activate
-                    pip install -r requirements.txt
-                '''
-            }
-        }
+        stage('Python checks') {
+            agent { docker { image 'python:3.9'; reuseNode true } }
+            stages {
+                stage('Install deps') {
+                    steps {
+                        sh '''
+                            python3 -m venv .venv
+                            . .venv/bin/activate
+                            pip install -r requirements.txt
+                        '''
+                    }
+                }
 
-        stage('Dependency audit') {
-            steps {
-                sh '''
-                    . .venv/bin/activate
-                    pip install pip-audit
-                    pip-audit -r requirements.txt
-                '''
-            }
-        }
+                stage('Dependency audit') {
+                    steps {
+                        sh '''
+                            . .venv/bin/activate
+                            pip install pip-audit
+                            pip-audit -r requirements.txt
+                        '''
+                    }
+                }
 
-        stage('Lint / syntax check') {
-            steps {
-                sh '''
-                    . .venv/bin/activate
-                    python -m compileall -q core config.py
-                '''
-            }
-        }
+                stage('Lint / syntax check') {
+                    steps {
+                        sh '''
+                            . .venv/bin/activate
+                            python -m compileall -q core config.py
+                        '''
+                    }
+                }
 
-        stage('Test') {
-            steps {
-                sh '''
-                    . .venv/bin/activate
-                    if ls tests test_*.py *_test.py >/dev/null 2>&1; then
-                        pip install pytest
-                        pytest
-                    else
-                        echo "No tests found, skipping"
-                    fi
-                '''
+                stage('Test') {
+                    steps {
+                        sh '''
+                            . .venv/bin/activate
+                            if ls tests test_*.py *_test.py >/dev/null 2>&1; then
+                                pip install pytest
+                                pytest
+                            else
+                                echo "No tests found, skipping"
+                            fi
+                        '''
+                    }
+                }
             }
         }
 
