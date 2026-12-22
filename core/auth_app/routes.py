@@ -73,7 +73,7 @@ def send_email():
             )
         if obv_resp.status_code != 200:
             return ({
-                "Error": f"Issue during fetching observatiions data with status code {obv_resp.status_code}."
+                "Error": f"Issue during fetching observations data with status code {obv_resp.status_code}."  # noqa: E501
             }), 400
         resp_ndjson = (obv_resp.text).splitlines()
         existing_ndjson = existing_ndjson + resp_ndjson
@@ -93,7 +93,7 @@ def send_email():
         obv_value = each_json.get('valueQuantity', {}).get('value')
         ref_range = each_json.get('referenceRange', [None])[0]
         if ref_range:
-            ref_range_low = ref_range.get('low', {}).get('value') 
+            ref_range_low = ref_range.get('low', {}).get('value')
             ref_range_high = ref_range.get('high', {}).get('value')
         if obv_value and ref_range_low and ref_range_high:
             if obv_value <= ref_range_low or obv_value >= ref_range_high:
@@ -125,7 +125,7 @@ def send_email():
                 subject="Abnormal Lab report",
                 recipients=['vern.kihn@ethereal.email'],
                 body=body_string,
-                html=html_string + "</ul>" 
+                html=html_string + "</ul>"
             )
             mail.send(msg)
             return "Email sent successfully."
@@ -172,7 +172,7 @@ def get_access_token():
     }
     post_data = {
         "grant_type": "client_credentials",
-        "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+        "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",  # noqa: E501
         "client_assertion": f"{token}"
     }
     get_access_token_resp = requests.post(
